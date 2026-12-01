@@ -6,30 +6,56 @@ All notable changes to dnskit are listed here. The format follows
 
 ## [Unreleased]
 
-### Added
+## [0.1.1] - 2026-12-01
 
-- Releases come with signed build provenance: GitHub's attestations for the wheel and source
-  archive, also attached to the release as `dnskit-X.Y.Z.sigstore.json`. Check a downloaded
-  file with `gh attestation verify <file> --repo gladkhumalo/dnskit`.
+Security fixes in how dnskit handles data from DNS servers, signed releases, and a hardened
+build and release process.
 
-### Fixed
+### Security
 
-- Control characters in DNS records and messages (for example in a hostile domain's SPF or
-  TXT record) could reach the terminal as escape sequences, able to reset it, move the
-  cursor or change the window title. They're now shown as `\027`-style escapes. `--json`
-  output is unchanged.
-- `dnskit local` didn't list a hosts file line pointing `localhost` at another address,
-  such as `203.0.113.9 localhost`. It now does; the standard lines systems ship with are
-  still left out.
-- `dnskit local`'s Cloudflare interception test passed an answer carrying a private or
-  reserved address. Cloudflare echoes your public address, so that now counts as
-  interception.
 - `dnssec` (and `doctor`'s DNSSEC check) now checks the signed NSEC/NSEC3 proof behind "no
   DS record" and "doesn't exist" answers. Before, someone on the network could hide a
   signed domain's DS record and dnskit reported "DNSSEC isn't enabled", or forge NXDOMAIN
   and dnskit reported the name missing with a validated chain. An unproven denial is now
   **A DNSSEC denial for … can't be verified** (bogus, exit code 1), and a DS query that
   fails is "couldn't check" rather than "not signed".
+- Control characters in DNS records and messages (for example in a hostile domain's SPF or
+  TXT record) could reach the terminal as escape sequences, able to reset it, move the
+  cursor or change the window title. They're now shown as `\027`-style escapes. `--json`
+  output is unchanged.
+
+### Added
+
+- Releases are signed: the release workflow signs SLSA build provenance for the wheel and
+  source archive with Sigstore and attaches the bundle to the GitHub release as
+  `dnskit-X.Y.Z.sigstore.json` (it's also in the repository's attestations). Check a
+  downloaded file with `gh attestation verify <file> --repo gladkhumalo/dnskit`.
+- A security policy (SECURITY.md): report vulnerabilities privately through GitHub's
+  "Report a vulnerability" button, with an initial response aimed for within 14 days. Only
+  the latest release gets security fixes.
+- OpenSSF Scorecard and OpenSSF Best Practices (passing) badges in the README.
+
+### Changed
+
+- The project's CI and release workflows are hardened: every action is pinned to a commit
+  SHA on its current (Node 24) version, each job gets only the permissions it needs,
+  checkouts don't keep credentials, and CI and the release build install their tools from
+  hash-locked requirement files. Dependabot keeps actions and dependencies up to date, and
+  OpenSSF Scorecard runs on every change to `main`.
+- The TestPyPI workflow builds the branch it's run from, instead of taking a ref to build:
+  building one ref's code while running as another (such as `main`) would have let that code
+  write to the other ref's build cache.
+- The README's screenshots now look right on GitHub and PyPI: each embeds its font, so table
+  borders line up, and they're 104 columns wide, so no line wraps.
+
+### Fixed
+
+- `dnskit local` didn't list a hosts file line pointing `localhost` at another address,
+  such as `203.0.113.9 localhost`. It now does; the standard lines systems ship with are
+  still left out.
+- `dnskit local`'s Cloudflare interception test passed an answer carrying a private or
+  reserved address. Cloudflare echoes your public address, so that now counts as
+  interception.
 
 ## [0.1.0] - 2026-11-13
 
@@ -97,5 +123,6 @@ fix, and works on Windows, macOS and Linux with Python 3.11 or newer.
 - The [User Guide](https://github.com/gladkhumalo/dnskit/blob/main/docs/USER_GUIDE.md): every command, option and error message, plus
   troubleshooting recipes.
 
-[Unreleased]: https://github.com/gladkhumalo/dnskit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/gladkhumalo/dnskit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/gladkhumalo/dnskit/releases/tag/v0.1.1
 [0.1.0]: https://github.com/gladkhumalo/dnskit/releases/tag/v0.1.0
