@@ -54,6 +54,7 @@ CI doesn't install whatever is newest: it installs from hash-locked files in
 |---|---|---|
 | `dev.in` | `dev.txt` | the checks in `ci.yml` (all three systems, Python 3.11 and 3.13) |
 | `build.in` | `build.txt` | the release build in `build.yml` (Ubuntu) |
+| `installer.in` | `installer.txt` | the Windows installer build in `installer.yml` (`packaging/windows/build.ps1`): PyInstaller and everything bundled into the installer |
 
 Dependabot updates the locks weekly. After changing pyproject.toml's dependencies or dev
 extras, or an `.in` file, regenerate the lock with pip-tools **under Python 3.11** (the oldest
@@ -63,6 +64,7 @@ supported version, so the 3.11 jobs can install every pinned version):
 cd .github/requirements
 pip-compile --allow-unsafe --generate-hashes --no-emit-index-url --strip-extras --output-file=dev.txt dev.in
 pip-compile --allow-unsafe --generate-hashes --no-emit-index-url --strip-extras --output-file=build.txt build.in
+pip-compile --allow-unsafe --generate-hashes --no-emit-index-url --strip-extras --output-file=installer.txt installer.in
 ```
 
 `tests/test_requirements.py` fails if `dev.in` misses a dependency from pyproject.toml or a
@@ -186,6 +188,43 @@ rerun just that one (`python scripts/readme_screenshots.py batch`).
 - Add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for anything a user
   would notice.
 
+## The Windows installer
+
+`dnskit-setup.exe` is built from `packaging/windows/`:
+
+| File | What it does |
+|---|---|
+| `dnskit.spec` | PyInstaller freezes dnskit into a folder (`dnskit.exe` + `_internal`), not one self-extracting exe: that starts faster and antivirus trusts it more. It also writes `THIRD-PARTY-NOTICES.txt` for exactly the packages it bundled (`scripts/third_party_notices.py`). |
+| `dnskit.iss` | Inno Setup packs that folder into a per-user installer (no admin rights) that adds dnskit to the user's PATH and removes it again on uninstall. Never change its `AppId`: it's how an upgrade finds the old install. |
+| `build.ps1` | Does all of it: the hash-locked `installer.txt`, dnskit itself, PyInstaller, a version check of the frozen exe, then Inno Setup with the version from pyproject.toml. |
+| `smoke.ps1` | Installs the result silently, runs `dnskit --version`, a lookup and a DNSSEC check, uninstalls, and checks the folder, PATH entry and Apps & features entry are gone. |
+
+CI runs both on every push (`installer.yml`, called from `ci.yml`), and the release attaches
+the installer. To build it yourself on Windows, install
+[Inno Setup 6](https://jrsoftware.org/isdl.php), then, in a fresh virtual environment with
+Python 3.13:
+
+```powershell
+py -3.13 -m venv $env:TEMP\dnskit-build
+& $env:TEMP\dnskit-build\Scripts\Activate.ps1
+packaging\windows\build.ps1 -Iscc "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+packaging\windows\smoke.ps1 -Installer packaging\windows\Output\dnskit-setup.exe -Version (python -c "import dnskit; print(dnskit.__version__)")
+```
+
+`smoke.ps1` installs and uninstalls for real, for your user. If you have dnskit from pipx
+as well, it stays installed and is left alone.
+
+Two things Dependabot can't update:
+
+- **Inno Setup.** `installer.yml` downloads a pinned release and checks its SHA-256 and its
+  Authenticode signature (Pyrsys B.V.). To update it, take the new release from
+  [jrsoftware/issrc](https://github.com/jrsoftware/issrc/releases), and change `INNO_URL`
+  and `INNO_SHA256`. Take the hash from the release's asset digest, or from
+  `Get-FileHash` on a download whose signature you've checked.
+- **The bundled libraries' security fixes.** The installer carries its own copies, so a
+  security release of cryptography (OpenSSL), dnspython or Python that affects dnskit
+  means a new dnskit release.
+
 ## Releasing
 
 The version is set in one place, `version` in `pyproject.toml`; `dnskit --version` reads it
@@ -202,10 +241,12 @@ from the installed package. To release:
    ```
 
 The `Release` workflow (`.github/workflows/release.yml`) then checks the tag matches the
-version, builds the wheel and source archive, checks they install and run, signs SLSA build
-provenance for them (`actions/attest`, attached to the release as
-`dnskit-X.Y.Z.sigstore.json`), and creates the GitHub Release with that version's
-changelog section (`scripts/release_notes.py`) as its notes. Only after that succeeds does it upload the same files to PyPI, in the `pypi`
+version, builds the wheel and source archive, checks they install and run, builds and
+smoke-tests the Windows installer, signs SLSA build provenance for all three
+(`actions/attest`, attached to the release as `dnskit-X.Y.Z.sigstore.json`), and creates
+the GitHub Release with that version's changelog section (`scripts/release_notes.py`) as
+its notes. Only after that succeeds does it upload the wheel and source archive (not the
+installer) to PyPI, in the `pypi`
 environment, which waits for a maintainer's approval (Actions → the run → Review
 deployments). The upload uses PyPI's Trusted Publishing: there's no API token anywhere.
 

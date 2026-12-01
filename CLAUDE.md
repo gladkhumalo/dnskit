@@ -226,6 +226,24 @@ structured so the DNS logic can be reused by more than one front end.
     don't change. `watch --json` is JSON Lines (`_print_json_line`, `event` check/end).
     Live progress (`doctor`, `batch`) only on a terminal and never with `--json`.
 - A future `dnskit/web/` package will import from `core` the same way the CLI does.
+- `packaging/windows/` — the Windows installer (`dnskit-setup.exe`, attached to releases,
+  not on PyPI). `dnskit.spec`: PyInstaller **onedir** (faster start, fewer antivirus false
+  positives than onefile; no UPX), `copy_metadata("dnskit")` (else `--version` is
+  `0+unknown`), `collect_submodules` for dns and rich (dynamic imports), setuptools excluded;
+  it writes `build\THIRD-PARTY-NOTICES.txt` from the modules it bundled via
+  `scripts/third_party_notices.py` (fails on a package without a license file).
+  `dnskit.iss`: Inno Setup, `PrivilegesRequired=lowest` (per user, `{autopf}` =
+  `%LOCALAPPDATA%\Programs`), MIT `LicenseFile`, `[Code]` adds/removes `{app}` in
+  `HKCU\Environment\Path` (REG_EXPAND_SZ), `[InstallDelete]` clears `_internal` on upgrade;
+  the version comes only from `build.ps1` (`/DAppVersion`); never change the `AppId`
+  (`smoke.ps1` uses it). `build.ps1` installs `installer.txt` + dnskit `--no-deps`, freezes,
+  checks the exe's version, runs ISCC. `smoke.ps1` installs silently, runs the installed exe
+  by full path (`--version`, `lookup --json`, `dnssec --json`), always uninstalls, and
+  checks folder, Apps & features key and PATH are restored. `installer.yml` (reusable; from
+  ci.yml on every push and release.yml after build) installs a pinned Inno Setup (SHA-256 +
+  Authenticode check, `/PORTABLE=1`) and uses **no cache**. release.yml attests
+  `installer/dnskit-setup.exe` in the same Sigstore bundle; the pypi job only downloads
+  `dist`. `tests/test_windows_installer.py` checks these files as text.
 
 When adding a feature: put the logic in `core` first, return a dataclass, then add the CLI
 command and a renderer for it.
@@ -418,7 +436,9 @@ lookup failed / name doesn't exist, 2 invalid input.
 - CI installs from hash-locked pip-compile files in `.github/requirements/` (`dev.in` →
   `dev.txt` for ci.yml: `pip install --require-hashes -r`, then `pip install --no-deps
   --no-build-isolation -e .`; `build.in` → `build.txt` for build.yml: `python -m build
-  --no-isolation`). Recompile under Python 3.11 (commands in CONTRIBUTING.md); `dev.in` lists
+  --no-isolation`; `installer.in` → `installer.txt` for installer.yml: PyInstaller plus the
+  runtime dependencies, so everything bundled is locked, with Windows-only pefile,
+  pywin32-ctypes and colorama by name). Recompile under Python 3.11 (commands in CONTRIBUTING.md); `dev.in` lists
   pyproject's dependencies and dev extras by name plus hatchling, editables and Windows-only
   colorama; `build.in` lists Linux-only jeepney/secretstorage. `tests/test_requirements.py`
   checks both. The two "install like a user" wheel checks (build.yml, testpypi.yml) stay
@@ -450,6 +470,7 @@ dnskit watch example.com --until 192.0.2.1  # re-check every 30 s, beep on chang
 dnskit lookup example.com --json            # any command: one JSON object (watch: JSON Lines)
 dnskit config                               # settings file location and contents (--init)
 pytest --cov                                # tests + coverage (fails under 95%)
+packaging/windows/build.ps1 -Iscc <ISCC.exe>  # Windows installer (then smoke.ps1)
 ruff check . && ruff format .               # lint + format
 mypy                                        # strict type check of src/
 ```

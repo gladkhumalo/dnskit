@@ -78,11 +78,34 @@ dnskit helps you find out why. It:
 
 ## 2. Installation
 
-You need **Python 3.11 or newer** (`python --version`).
+**On Windows, the easiest way is the installer.** Download
+[dnskit-setup.exe](https://github.com/gladkhumalo/dnskit/releases/latest/download/dnskit-setup.exe)
+from the [latest release](https://github.com/gladkhumalo/dnskit/releases/latest) and run it.
 
-**The quickest way: pipx.** [pipx](https://pipx.pypa.io/) installs a command-line tool in
-its own environment and puts it on your PATH, so `dnskit` works in every terminal without
-activating anything:
+- It needs no Python: dnskit and everything it uses come inside.
+- It needs no administrator rights. It installs for your user only, into
+  `%LOCALAPPDATA%\Programs\dnskit`, and adds that folder to your user PATH.
+- It shows dnskit's license (MIT) before installing. `THIRD-PARTY-NOTICES.txt` in the install
+  folder has the licenses of everything bundled with it.
+- Open a **new** terminal afterwards (PowerShell or Command Prompt; one that was already
+  open still has the old PATH) and run `dnskit --help`.
+- **Upgrading:** run the newer `dnskit-setup.exe`; it replaces the old version.
+- **Uninstalling:** Settings → Apps → Installed apps → dnskit → Uninstall. That removes the
+  program and its PATH entry. Your settings file (`%APPDATA%\dnskit\config.toml`) and the
+  resolver cache (`%LOCALAPPDATA%\dnskit`) stay; delete those folders too if you want them
+  gone.
+- The installer runs on 64-bit Windows 10 and 11 (on ARM, through Windows' x64 emulation).
+- **"Windows protected your PC".** The installer isn't code-signed yet, so Microsoft
+  SmartScreen may show this warning for a new download. Choose **More info**, check the
+  file, then **Run anyway**. To be sure the file is dnskit's own, verify it first
+  ([below](#verifying-a-download)).
+
+If you already have dnskit from pipx, uninstall one of them (`pipx uninstall dnskit`), or
+whichever comes first on your PATH is the one that runs.
+
+**On any system: pipx.** You need **Python 3.11 or newer** (`python --version`).
+[pipx](https://pipx.pypa.io/) installs a command-line tool in its own environment and puts
+it on your PATH, so `dnskit` works in every terminal without activating anything:
 
 ```bash
 pipx install dnskit
@@ -93,13 +116,20 @@ virtual environment. dnskit comes from [PyPI](https://pypi.org/project/dnskit/);
 [GitHub release](https://github.com/gladkhumalo/dnskit/releases) has the same files
 attached. [CHANGELOG.md](../CHANGELOG.md) lists what changed in each release.
 
+#### Verifying a download
+
 To check that a file you downloaded from a GitHub release was built by dnskit's release
 workflow from this repository, and not changed since, use the
-[GitHub CLI](https://cli.github.com/) (releases after 0.1.0):
+[GitHub CLI](https://cli.github.com/) (releases after 0.1.0; the installer from 0.2.0):
 
 ```bash
-gh attestation verify dnskit-0.1.1-py3-none-any.whl --repo gladkhumalo/dnskit
+gh attestation verify dnskit-setup.exe --repo gladkhumalo/dnskit
 ```
+
+The same works for the wheel and source archive (`dnskit-0.2.0-py3-none-any.whl`,
+`dnskit-0.2.0.tar.gz`). Each release also has the signatures as a file,
+`dnskit-X.Y.Z.sigstore.json`, for checking without GitHub's servers
+(`--bundle dnskit-X.Y.Z.sigstore.json`).
 
 **From a copy of the code** (for the latest unreleased changes, or to work on dnskit; you
 also need **git**):
@@ -3131,6 +3161,7 @@ as Linux and macOS.
 | `%APPDATA%\dnskit\config.toml` (Windows) | Your settings, if you created the file (see [`dnskit config`](#dnskit-config)). |
 | `~/.config/dnskit/config.toml` (macOS/Linux, or `$XDG_CONFIG_HOME/dnskit/`) | The same, on other systems. |
 | `DNSKIT_CONFIG` | Set this to use a different settings file. |
+| `%LOCALAPPDATA%\Programs\dnskit` (Windows installer) | The installed program: `dnskit.exe`, its libraries (`_internal`), `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` and the uninstaller. The installer adds this folder to your user PATH; uninstalling removes both. |
 
 The resolver file is safe to delete at any time. dnskit simply re-checks your servers on the next
 run. If the file is damaged or the folder isn't writable, dnskit carries on without it.
@@ -3232,3 +3263,4 @@ This guide is updated with every new feature.
 | 0.1.1, provenance | Installation: how to check a release file's signed build provenance with `gh attestation verify`. |
 | 0.1.1, untrusted text | Control characters in records and messages are shown as `\027`-style escapes, never sent to the terminal ([Reading the output](#6-reading-the-output)). `local`: `localhost` pointing anywhere but this computer is listed as a hosts file override; Cloudflare's interception test treats a private address in its answer as interception. |
 | 0.1.1, DNSSEC denials | `dnssec` checks the signed NSEC/NSEC3 proof behind "no DS record" and "doesn't exist". The Result column names the proof (**(NSEC proof)**, **(NSEC3 proof)**, **(NSEC3 opt-out proof)**). Without valid proof the result is the new **✗ A DNSSEC denial for *name* can't be verified** (exit code 1), not "DNSSEC isn't enabled" or "doesn't exist". A DS query that fails (SERVFAIL) is **? Couldn't check**, no longer "not signed". google.com example recaptured. |
+| 0.2.0, Windows installer | Installation starts with `dnskit-setup.exe` on Windows: no Python or administrator rights needed, per-user install with PATH, upgrading, uninstalling, the SmartScreen warning, and verifying the installer with `gh attestation verify` ([Verifying a download](#verifying-a-download)). [Files](#11-files-and-environment-variables) lists the install folder. |

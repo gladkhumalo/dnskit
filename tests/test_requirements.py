@@ -31,7 +31,16 @@ def test_dev_in_has_every_dependency_in_pyproject() -> None:
     assert needed - names(in_file("dev")) == set(), "add these to dev.in and recompile"
 
 
-@pytest.mark.parametrize("name", ["dev", "build"])
+def test_installer_in_has_every_runtime_dependency() -> None:
+    # Everything the Windows installer bundles is locked, dnskit's dependencies included.
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+
+    needed = names(project["dependencies"]) | {"pyinstaller", "hatchling"}
+
+    assert needed - names(in_file("installer")) == set(), "add these to installer.in"
+
+
+@pytest.mark.parametrize("name", ["dev", "build", "installer"])
 def test_every_input_is_locked_with_hashes(name: str) -> None:
     lock = (LOCKS / f"{name}.txt").read_text(encoding="utf-8")
     # "name==version \" with its first "--hash=sha256:..." on the next line

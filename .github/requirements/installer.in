@@ -1,0 +1,23 @@
+# What the Windows installer build installs (installer.yml, packaging/windows/build.ps1),
+# locked with hashes in installer.txt. Everything here ends up inside dnskit-setup.exe or
+# builds it, so all of it is locked. tests/test_requirements.py checks this list against
+# pyproject.toml. Regenerate installer.txt after changing it; see "Locked CI dependencies" in
+# CONTRIBUTING.md.
+
+# [project] dependencies: bundled into the installer
+dnspython[dnssec]
+typer
+rich
+
+# Freezes dnskit into dnskit.exe
+pyinstaller
+pyinstaller-hooks-contrib
+
+# The build backend, for `pip install --no-deps --no-build-isolation .`
+hatchling
+
+# Windows only (PyInstaller and click need them there). Listed so that a lock compiled on
+# Linux, as Dependabot does, still has them for the Windows build.
+pefile
+pywin32-ctypes
+colorama
