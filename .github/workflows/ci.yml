@@ -57,3 +57,11 @@ jobs:
         with:
           name: coverage-report
           path: coverage.xml
+
+  installer:
+    name: Windows installer
+    # The same build and smoke test as a release, so a broken installer shows up here first.
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    uses: ./.github/workflows/installer.yml

@@ -6,6 +6,16 @@ All notable changes to dnskit are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A Windows installer, `dnskit-setup.exe`, attached to each GitHub release: dnskit with
+  Python and everything it needs built in (PyInstaller), installed per user without
+  administrator rights into `%LOCALAPPDATA%\Programs\dnskit` and added to the user's PATH,
+  with an uninstaller in Settings → Apps. It shows the MIT license and ships
+  `THIRD-PARTY-NOTICES.txt`. It's covered by the release's signed build provenance
+  (`gh attestation verify dnskit-setup.exe --repo gladkhumalo/dnskit`), but isn't
+  Authenticode-signed yet, so SmartScreen may warn the first time.
+
 ## [0.1.1] - 2026-12-01
 
 Security fixes in how dnskit handles data from DNS servers, signed releases, and a hardened

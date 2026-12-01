@@ -1,0 +1,78 @@
+name: Windows installer
+
+# Builds dnskit-setup.exe (packaging/windows/build.ps1: PyInstaller onedir + Inno Setup),
+# smoke-tests it (packaging/windows/smoke.ps1: silent install, dnskit --version, a lookup and
+# a DNSSEC check, uninstall) and uploads it as the "installer" artifact. ci.yml runs it on
+# every push, so a broken build shows up before a release; release.yml runs it for the
+# release and attaches the result.
+#
+# Like build.yml it builds only the ref that triggered the run, and it uses no cache at all
+# (no setup-python cache, no actions/cache): nothing a branch run writes can end up inside a
+# release build.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Build and test
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # nothing here pushes to the repository
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Read the version from pyproject.toml
+        id: version
+        run: |
+          $version = python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])'
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Install Inno Setup
+        # Not on the windows-latest image, so a pinned release, checked against its SHA-256
+        # and its publisher's Authenticode signature, installed portably into the temp folder.
+        # Dependabot can't update this: bump the version and hash by hand (CONTRIBUTING.md).
+        env:
+          INNO_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe
+          INNO_SHA256: a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          Invoke-WebRequest -Uri $env:INNO_URL -OutFile $setup
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash
+          if ($hash -ne $env:INNO_SHA256) { throw "Inno Setup's SHA-256 is $hash, expected $env:INNO_SHA256" }
+          $signature = Get-AuthenticodeSignature $setup
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notlike 'CN=Pyrsys B.V.,*') {
+            throw "Inno Setup's signature isn't valid: $($signature.Status) $($signature.SignerCertificate.Subject)"
+          }
+          $dir = Join-Path $env:RUNNER_TEMP 'innosetup'
+          $process = Start-Process $setup -Wait -PassThru -ArgumentList `
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/PORTABLE=1', "/DIR=`"$dir`""
+          if ($process.ExitCode -ne 0) { throw "Inno Setup's setup exited with $($process.ExitCode)" }
+          "ISCC=$dir\ISCC.exe" >> $env:GITHUB_ENV
+      - name: Build dnskit-setup.exe
+        # Installs the hash-locked installer.txt, then dnskit without dependencies.
+        run: packaging/windows/build.ps1 -Iscc $env:ISCC
+      - name: Smoke test (install, run, uninstall)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          packaging/windows/smoke.ps1 -Installer packaging/windows/Output/dnskit-setup.exe `
+            -Version $env:VERSION -Log "$env:RUNNER_TEMP\dnskit-install.log"
+      - name: Upload the install log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: install-log
+          path: ${{ runner.temp }}/dnskit-install.log
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: packaging/windows/Output/dnskit-setup.exe
+          if-no-files-found: error

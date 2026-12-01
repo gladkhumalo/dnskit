@@ -24,5 +24,10 @@ patches to older ones, so please upgrade before reporting:
 pipx upgrade dnskit
 ```
 
+With the Windows installer, download and run the latest `dnskit-setup.exe` instead. The
+installer bundles Python and dnskit's dependencies (OpenSSL among them, inside
+cryptography), so it doesn't pick up their security fixes by itself: a fix in one of them
+that affects dnskit ships as a new dnskit release, with a rebuilt installer.
+
 The latest release is listed on the [Releases page](https://github.com/gladkhumalo/dnskit/releases)
 and in [CHANGELOG.md](CHANGELOG.md).

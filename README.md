@@ -40,10 +40,18 @@ error message, and step-by-step recipes for common DNS problems.
 
 ## Installation
 
-dnskit needs **Python 3.11 or newer** (`python --version` to check).
+**Windows, the easy way.** Download
+[dnskit-setup.exe](https://github.com/gladkhumalo/dnskit/releases/latest/download/dnskit-setup.exe)
+from the [latest release](https://github.com/gladkhumalo/dnskit/releases/latest) and run it.
+It needs no Python and no administrator rights: it installs for your user only and adds
+`dnskit` to your PATH, so open a new terminal and run `dnskit --help`. Uninstall it from
+Settings → Apps. The installer isn't code-signed yet, so Windows SmartScreen may say "Windows
+protected your PC": choose **More info → Run anyway**. To check the file first, see
+[verifying a download](https://github.com/gladkhumalo/dnskit/blob/main/docs/USER_GUIDE.md#2-installation).
 
-**With pipx (recommended).** [pipx](https://pipx.pypa.io/) installs command-line tools in
-their own environment and puts `dnskit` on your PATH, so it works from any terminal:
+**With pipx (Windows, macOS, Linux).** dnskit needs **Python 3.11 or newer** (`python
+--version` to check). [pipx](https://pipx.pypa.io/) installs command-line tools in their own
+environment and puts `dnskit` on your PATH, so it works from any terminal:
 
 ```bash
 pipx install dnskit
