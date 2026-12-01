@@ -4,7 +4,7 @@ The complete reference for **dnskit**, a command-line DNS troubleshooting toolki
 each command does, every option, how to read the output, what each error means, and
 step-by-step recipes for common DNS problems.
 
-> **Version:** this guide describes dnskit 0.1.0 (`dnskit --version`). See
+> **Version:** this guide describes dnskit 0.1.1 (`dnskit --version`). See
 > [Guide changelog](#guide-changelog) for what was added when.
 
 ## Contents
@@ -3017,7 +3017,7 @@ Invalid input also prints JSON, with an `error` field and `exit_code` `2`.
 $ dnskit reverse 8.8.8.8 --json
 {
   "command": "reverse",
-  "dnskit_version": "0.1.0",
+  "dnskit_version": "0.1.1",
   "exit_code": 0,
   "summary": {
     "hostnames": [
@@ -3229,6 +3229,6 @@ This guide is updated with every new feature.
 | 0.1.0, JSON and watch polish | `--json`: timings rounded to 0.1 ms, `probed_at` in ISO 8601, TXT values without quotes (multi-part records joined). `watch` remembers every address seen: changes between addresses already seen say **rotating (CDN)** in blue, without a beep, and don't stop `--exit-on-change`; `--strict` (or `strict = true` in the config) brings back the old behaviour. On stopping, it lists everything seen. `batch --check doctor` shows the most important issue in the Summary column, or **no issues**. |
 | 0.1.0, release checks | Every command's `--help` ends with examples and its exit codes, and the main `--help` says where to start (`dnskit doctor`). `dnskit --help | head` no longer prints a traceback on Windows when the reader stops early. `python -m dnskit` works like the `dnskit` command. New CONTRIBUTING.md; the README is rewritten with an example of every command. |
 | 0.1.0, release | Installation starts with `pipx install dnskit` from PyPI; git is only needed to install from a copy of the code. New CHANGELOG.md. |
-| Next release, provenance | Installation: how to check a release file's signed build provenance with `gh attestation verify`. |
-| Next release, untrusted text | Control characters in records and messages are shown as `\027`-style escapes, never sent to the terminal ([Reading the output](#6-reading-the-output)). `local`: `localhost` pointing anywhere but this computer is listed as a hosts file override; Cloudflare's interception test treats a private address in its answer as interception. |
-| Next release, DNSSEC denials | `dnssec` checks the signed NSEC/NSEC3 proof behind "no DS record" and "doesn't exist". The Result column names the proof (**(NSEC proof)**, **(NSEC3 proof)**, **(NSEC3 opt-out proof)**). Without valid proof the result is the new **✗ A DNSSEC denial for *name* can't be verified** (exit code 1), not "DNSSEC isn't enabled" or "doesn't exist". A DS query that fails (SERVFAIL) is **? Couldn't check**, no longer "not signed". google.com example recaptured. |
+| 0.1.1, provenance | Installation: how to check a release file's signed build provenance with `gh attestation verify`. |
+| 0.1.1, untrusted text | Control characters in records and messages are shown as `\027`-style escapes, never sent to the terminal ([Reading the output](#6-reading-the-output)). `local`: `localhost` pointing anywhere but this computer is listed as a hosts file override; Cloudflare's interception test treats a private address in its answer as interception. |
+| 0.1.1, DNSSEC denials | `dnssec` checks the signed NSEC/NSEC3 proof behind "no DS record" and "doesn't exist". The Result column names the proof (**(NSEC proof)**, **(NSEC3 proof)**, **(NSEC3 opt-out proof)**). Without valid proof the result is the new **✗ A DNSSEC denial for *name* can't be verified** (exit code 1), not "DNSSEC isn't enabled" or "doesn't exist". A DS query that fails (SERVFAIL) is **? Couldn't check**, no longer "not signed". google.com example recaptured. |
