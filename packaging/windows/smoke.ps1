@@ -51,6 +51,8 @@ Assert ($setup.ExitCode -eq 0) "setup exited with 0 (got $($setup.ExitCode); log
 Assert (Test-Path "$dir\dnskit.exe") "dnskit.exe is in $dir"
 Assert (Test-Path "$dir\LICENSE.txt") 'LICENSE.txt is installed'
 Assert (Test-Path "$dir\THIRD-PARTY-NOTICES.txt") 'THIRD-PARTY-NOTICES.txt is installed'
+Assert ((Get-ItemProperty $uninstallKey).DisplayIcon -ieq "$dir\dnskit.ico" -and (Test-Path "$dir\dnskit.ico")) `
+    'Apps & features shows the installed dnskit.ico'
 Assert ((Get-ItemProperty $uninstallKey).DisplayVersion -eq $Version) `
     "Apps & features lists dnskit $Version"
 

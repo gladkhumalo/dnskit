@@ -91,5 +91,7 @@ exe = EXE(
     console=True,
     upx=False,
     version=version_info,
+    # dnskit.ico is made from dnskit-icon.svg; dnskit.iss uses it too.
+    icon=str(Path(SPECPATH) / "dnskit.ico"),
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="dnskit", upx=False)

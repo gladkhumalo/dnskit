@@ -3161,7 +3161,7 @@ as Linux and macOS.
 | `%APPDATA%\dnskit\config.toml` (Windows) | Your settings, if you created the file (see [`dnskit config`](#dnskit-config)). |
 | `~/.config/dnskit/config.toml` (macOS/Linux, or `$XDG_CONFIG_HOME/dnskit/`) | The same, on other systems. |
 | `DNSKIT_CONFIG` | Set this to use a different settings file. |
-| `%LOCALAPPDATA%\Programs\dnskit` (Windows installer) | The installed program: `dnskit.exe`, its libraries (`_internal`), `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` and the uninstaller. The installer adds this folder to your user PATH; uninstalling removes both. |
+| `%LOCALAPPDATA%\Programs\dnskit` (Windows installer) | The installed program: `dnskit.exe`, its libraries (`_internal`), `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, the icon (`dnskit.ico`) and the uninstaller. The installer adds this folder to your user PATH; uninstalling removes both. |
 
 The resolver file is safe to delete at any time. dnskit simply re-checks your servers on the next
 run. If the file is damaged or the folder isn't writable, dnskit carries on without it.
