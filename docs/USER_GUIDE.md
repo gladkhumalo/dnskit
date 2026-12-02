@@ -4,7 +4,7 @@ The complete reference for **dnskit**, a command-line DNS troubleshooting toolki
 each command does, every option, how to read the output, what each error means, and
 step-by-step recipes for common DNS problems.
 
-> **Version:** this guide describes dnskit 0.1.1 (`dnskit --version`). See
+> **Version:** this guide describes dnskit 0.2.0 (`dnskit --version`). See
 > [Guide changelog](#guide-changelog) for what was added when.
 
 ## Contents
@@ -3047,7 +3047,7 @@ Invalid input also prints JSON, with an `error` field and `exit_code` `2`.
 $ dnskit reverse 8.8.8.8 --json
 {
   "command": "reverse",
-  "dnskit_version": "0.1.1",
+  "dnskit_version": "0.2.0",
   "exit_code": 0,
   "summary": {
     "hostnames": [
@@ -3161,7 +3161,7 @@ as Linux and macOS.
 | `%APPDATA%\dnskit\config.toml` (Windows) | Your settings, if you created the file (see [`dnskit config`](#dnskit-config)). |
 | `~/.config/dnskit/config.toml` (macOS/Linux, or `$XDG_CONFIG_HOME/dnskit/`) | The same, on other systems. |
 | `DNSKIT_CONFIG` | Set this to use a different settings file. |
-| `%LOCALAPPDATA%\Programs\dnskit` (Windows installer) | The installed program: `dnskit.exe`, its libraries (`_internal`), `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` and the uninstaller. The installer adds this folder to your user PATH; uninstalling removes both. |
+| `%LOCALAPPDATA%\Programs\dnskit` (Windows installer) | The installed program: `dnskit.exe`, its libraries (`_internal`), `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, the icon (`dnskit.ico`) and the uninstaller. The installer adds this folder to your user PATH; uninstalling removes both. |
 
 The resolver file is safe to delete at any time. dnskit simply re-checks your servers on the next
 run. If the file is damaged or the folder isn't writable, dnskit carries on without it.

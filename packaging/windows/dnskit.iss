@@ -19,7 +19,7 @@ AppId={{4DA6EEBF-C691-4123-BA73-3AC928D33AAA}
 AppName=dnskit
 AppVersion={#AppVersion}
 AppVerName=dnskit {#AppVersion}
-AppPublisher=dnskit
+AppPublisher=Glad Khumalo
 AppPublisherURL=https://github.com/gladkhumalo/dnskit
 AppSupportURL=https://github.com/gladkhumalo/dnskit/issues
 AppUpdatesURL=https://github.com/gladkhumalo/dnskit/releases
@@ -37,7 +37,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 ; Tell running programs (Explorer, new terminals) that PATH changed, after install and uninstall.
 ChangesEnvironment=yes
-UninstallDisplayIcon={app}\dnskit.exe
+; The same icon as dnskit.exe (dnskit.spec), made from dnskit-icon.svg: on the setup file,
+; and in Apps & features (installed next to the exe).
+SetupIconFile=dnskit.ico
+UninstallDisplayIcon={app}\dnskit.ico
 OutputDir=Output
 OutputBaseFilename=dnskit-setup
 Compression=lzma2
@@ -54,6 +57,7 @@ Type: filesandordirs; Name: "{app}\_internal"
 Source: "build\dist\dnskit\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "build\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dnskit.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Messages]
 FinishedLabel=dnskit is installed. It's a command-line tool: open a new terminal (PowerShell or Command Prompt) and run%n%n    dnskit --help

@@ -229,7 +229,9 @@ structured so the DNS logic can be reused by more than one front end.
 - `packaging/windows/` — the Windows installer (`dnskit-setup.exe`, attached to releases,
   not on PyPI). `dnskit.spec`: PyInstaller **onedir** (faster start, fewer antivirus false
   positives than onefile; no UPX), `copy_metadata("dnskit")` (else `--version` is
-  `0+unknown`), `collect_submodules` for dns and rich (dynamic imports), setuptools excluded;
+  `0+unknown`), `collect_submodules` for dns and rich (dynamic imports), setuptools excluded,
+  `icon=dnskit.ico` (made from `dnskit-icon.svg`; the .iss uses it as `SetupIconFile` and,
+  installed next to the exe, `UninstallDisplayIcon`);
   it writes `build\THIRD-PARTY-NOTICES.txt` from the modules it bundled via
   `scripts/third_party_notices.py` (fails on a package without a license file).
   `dnskit.iss`: Inno Setup, `PrivilegesRequired=lowest` (per user, `{autopf}` =

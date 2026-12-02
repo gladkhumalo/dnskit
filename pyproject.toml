@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dnskit"
-version = "0.1.1"  # the only place it's set: dnskit.__version__ reads the installed metadata
+version = "0.2.0"  # the only place it's set: dnskit.__version__ reads the installed metadata
 description = "A command-line DNS troubleshooting toolkit that explains what it finds."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -196,6 +196,7 @@ rerun just that one (`python scripts/readme_screenshots.py batch`).
 |---|---|
 | `dnskit.spec` | PyInstaller freezes dnskit into a folder (`dnskit.exe` + `_internal`), not one self-extracting exe: that starts faster and antivirus trusts it more. It also writes `THIRD-PARTY-NOTICES.txt` for exactly the packages it bundled (`scripts/third_party_notices.py`). |
 | `dnskit.iss` | Inno Setup packs that folder into a per-user installer (no admin rights) that adds dnskit to the user's PATH and removes it again on uninstall. Never change its `AppId`: it's how an upgrade finds the old install. |
+| `dnskit.ico` | The icon of `dnskit.exe`, of the setup file and in Apps & features. It's made from `dnskit-icon.svg`; regenerate it after changing the SVG. |
 | `build.ps1` | Does all of it: the hash-locked `installer.txt`, dnskit itself, PyInstaller, a version check of the frozen exe, then Inno Setup with the version from pyproject.toml. |
 | `smoke.ps1` | Installs the result silently, runs `dnskit --version`, a lookup and a DNSSEC check, uninstalls, and checks the folder, PATH entry and Apps & features entry are gone. |
 

@@ -32,6 +32,20 @@ def test_installer_is_per_user_with_license_and_path() -> None:
     assert setup["LicenseFile"] == r"..\..\LICENSE"
     assert setup["ChangesEnvironment"] == "yes"  # new terminals see the PATH change
     assert setup["OutputBaseFilename"] == "dnskit-setup"  # the name README links to
+    assert setup["AppPublisher"] == "Glad Khumalo"
+    assert setup["AppPublisherURL"] == "https://github.com/gladkhumalo/dnskit"
+
+
+def test_installer_and_exe_use_the_dnskit_icon() -> None:
+    setup = setup_section()
+    iss = read(WINDOWS / "dnskit.iss")
+
+    assert (WINDOWS / "dnskit.ico").read_bytes()[:4] == b"\x00\x00\x01\x00"  # an .ico file
+    assert (WINDOWS / "dnskit-icon.svg").is_file()  # its source
+    assert setup["SetupIconFile"] == "dnskit.ico"
+    assert setup["UninstallDisplayIcon"] == r"{app}\dnskit.ico"
+    assert 'Source: "dnskit.ico"; DestDir: "{app}"' in iss  # so that path exists
+    assert 'icon=str(Path(SPECPATH) / "dnskit.ico")' in read(WINDOWS / "dnskit.spec")
 
 
 def test_installer_version_comes_from_the_build() -> None:

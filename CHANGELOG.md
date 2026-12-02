@@ -6,6 +6,10 @@ All notable changes to dnskit are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+A Windows installer: dnskit no longer needs Python on Windows.
+
 ### Added
 
 - A Windows installer, `dnskit-setup.exe`, attached to each GitHub release: dnskit with
@@ -133,6 +137,7 @@ fix, and works on Windows, macOS and Linux with Python 3.11 or newer.
 - The [User Guide](https://github.com/gladkhumalo/dnskit/blob/main/docs/USER_GUIDE.md): every command, option and error message, plus
   troubleshooting recipes.
 
-[Unreleased]: https://github.com/gladkhumalo/dnskit/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/gladkhumalo/dnskit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/gladkhumalo/dnskit/releases/tag/v0.2.0
 [0.1.1]: https://github.com/gladkhumalo/dnskit/releases/tag/v0.1.1
 [0.1.0]: https://github.com/gladkhumalo/dnskit/releases/tag/v0.1.0
