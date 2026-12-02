@@ -45,9 +45,13 @@ error message, and step-by-step recipes for common DNS problems.
 from the [latest release](https://github.com/gladkhumalo/dnskit/releases/latest) and run it.
 It needs no Python and no administrator rights: it installs for your user only and adds
 `dnskit` to your PATH, so open a new terminal and run `dnskit --help`. Uninstall it from
-Settings → Apps. The installer isn't code-signed yet, so Windows SmartScreen may say "Windows
-protected your PC": choose **More info → Run anyway**. To check the file first, see
-[verifying a download](https://github.com/gladkhumalo/dnskit/blob/main/docs/USER_GUIDE.md#2-installation).
+Settings → Apps.
+
+The installer isn't code-signed yet, so Windows may show "Windows protected your PC": click
+**More info**, then **Run anyway**. To check the file first, compare the output of
+`Get-FileHash .\dnskit-setup.exe -Algorithm SHA256` with the SHA-256 next to it on the release
+page. Releases are also signed with Sigstore, for a stronger check: `gh attestation verify
+dnskit-setup.exe --repo gladkhumalo/dnskit` ([details](https://github.com/gladkhumalo/dnskit/blob/main/docs/USER_GUIDE.md#checking-the-installer)).
 
 **With pipx (Windows, macOS, Linux).** dnskit needs **Python 3.11 or newer** (`python
 --version` to check). [pipx](https://pipx.pypa.io/) installs command-line tools in their own

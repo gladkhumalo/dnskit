@@ -95,13 +95,52 @@ from the [latest release](https://github.com/gladkhumalo/dnskit/releases/latest)
   resolver cache (`%LOCALAPPDATA%\dnskit`) stay; delete those folders too if you want them
   gone.
 - The installer runs on 64-bit Windows 10 and 11 (on ARM, through Windows' x64 emulation).
-- **"Windows protected your PC".** The installer isn't code-signed yet, so Microsoft
-  SmartScreen may show this warning for a new download. Choose **More info**, check the
-  file, then **Run anyway**. To be sure the file is dnskit's own, verify it first
-  ([below](#verifying-a-download)).
+- Windows may show **"Windows protected your PC"** the first time; see below.
 
 If you already have dnskit from pipx, uninstall one of them (`pipx uninstall dnskit`), or
 whichever comes first on your PATH is the one that runs.
+
+#### Checking the installer
+
+**"Windows protected your PC".** The installer isn't code-signed yet. Microsoft SmartScreen
+shows this warning for programs it hasn't seen often from an unsigned publisher; it doesn't
+mean anything was found in the file. Click **More info**: the window then shows the file
+name and "Unknown publisher", and a **Run anyway** button. Click it to start the installer.
+
+If you'd like to make sure the file is the one dnskit released before you run it, there are
+two checks. Either is optional.
+
+**1. Compare its SHA-256 hash** (quick, nothing to install). On the
+[release page](https://github.com/gladkhumalo/dnskit/releases/latest), each file in
+**Assets** has its SHA-256 shown next to it (`sha256:…`). In PowerShell, in the folder
+you downloaded to:
+
+```powershell
+Get-FileHash .\dnskit-setup.exe -Algorithm SHA256
+```
+
+```text
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          DBE75C9E527B557B81E82820269A0308265987BAB4E0462836789A83D41868A0       C:\Users\you\Downloads\dnskit-setup.exe
+```
+
+The Hash must be the same as the one on the release page. Upper or lower case doesn't
+matter. That example is 0.2.0's installer; each release has its own hash. A match shows the
+download is complete and is the file on the release page. It can't show who built that file.
+
+**2. Verify its Sigstore signature** (the stronger check). dnskit's release workflow signs
+every release file with [Sigstore](https://www.sigstore.dev/). The signature records that
+the file was built by that workflow, from this repository, at that release's tag. With the
+[GitHub CLI](https://cli.github.com/) installed:
+
+```powershell
+gh attestation verify dnskit-setup.exe --repo gladkhumalo/dnskit
+```
+
+It says verification succeeded (exit code `0`) when the file is genuine, and fails if even
+one byte differs. [Verifying a download](#verifying-a-download) below has more, including how to
+check without GitHub's servers.
 
 **On any system: pipx.** You need **Python 3.11 or newer** (`python --version`).
 [pipx](https://pipx.pypa.io/) installs a command-line tool in its own environment and puts
@@ -3264,3 +3303,4 @@ This guide is updated with every new feature.
 | 0.1.1, untrusted text | Control characters in records and messages are shown as `\027`-style escapes, never sent to the terminal ([Reading the output](#6-reading-the-output)). `local`: `localhost` pointing anywhere but this computer is listed as a hosts file override; Cloudflare's interception test treats a private address in its answer as interception. |
 | 0.1.1, DNSSEC denials | `dnssec` checks the signed NSEC/NSEC3 proof behind "no DS record" and "doesn't exist". The Result column names the proof (**(NSEC proof)**, **(NSEC3 proof)**, **(NSEC3 opt-out proof)**). Without valid proof the result is the new **✗ A DNSSEC denial for *name* can't be verified** (exit code 1), not "DNSSEC isn't enabled" or "doesn't exist". A DS query that fails (SERVFAIL) is **? Couldn't check**, no longer "not signed". google.com example recaptured. |
 | 0.2.0, Windows installer | Installation starts with `dnskit-setup.exe` on Windows: no Python or administrator rights needed, per-user install with PATH, upgrading, uninstalling, the SmartScreen warning, and verifying the installer with `gh attestation verify` ([Verifying a download](#verifying-a-download)). [Files](#11-files-and-environment-variables) lists the install folder. |
+| 0.2.0, checking the installer | Installation: new [Checking the installer](#checking-the-installer) section: what to do about "Windows protected your PC", comparing the installer's SHA-256 with `Get-FileHash`, and verifying its Sigstore signature. |
