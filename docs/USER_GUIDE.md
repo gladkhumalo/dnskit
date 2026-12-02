@@ -4,7 +4,7 @@ The complete reference for **dnskit**, a command-line DNS troubleshooting toolki
 each command does, every option, how to read the output, what each error means, and
 step-by-step recipes for common DNS problems.
 
-> **Version:** this guide describes dnskit 0.1.1 (`dnskit --version`). See
+> **Version:** this guide describes dnskit 0.2.0 (`dnskit --version`). See
 > [Guide changelog](#guide-changelog) for what was added when.
 
 ## Contents
@@ -3047,7 +3047,7 @@ Invalid input also prints JSON, with an `error` field and `exit_code` `2`.
 $ dnskit reverse 8.8.8.8 --json
 {
   "command": "reverse",
-  "dnskit_version": "0.1.1",
+  "dnskit_version": "0.2.0",
   "exit_code": 0,
   "summary": {
     "hostnames": [
