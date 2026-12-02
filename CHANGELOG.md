@@ -6,6 +6,14 @@ All notable changes to dnskit are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The install instructions say what to do when Windows shows "Windows protected your PC" for
+  the installer (More info → Run anyway), and how to check `dnskit-setup.exe` before
+  running it: compare its SHA-256 (`Get-FileHash`) with the one on the release page, or
+  verify its Sigstore signature with `gh attestation verify`. The user guide has a new
+  "Checking the installer" section.
+
 ## [0.2.0] - 2026-12-02
 
 A Windows installer: dnskit no longer needs Python on Windows.
